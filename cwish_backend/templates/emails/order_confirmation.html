@@ -141,9 +141,14 @@
                         </h4>
 
                         {% if item.product_type == 'single' %}
-                            {% if item.print_position %}
+                            {% if item.gender %}
                             <p style="margin: 0; color: #6c757d; font-size: 14px;">
-                                Print Position: {{ item.print_position }}
+                                Gender: {{ item.gender }}
+                            </p>
+                            {% endif %}
+                            {% if item.size %}
+                            <p style="margin: 0; color: #6c757d; font-size: 14px;">
+                                Size: {{ item.size }}
                             </p>
                             {% endif %}
                             {% if item.personalization %}

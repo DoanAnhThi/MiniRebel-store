@@ -36,10 +36,10 @@ class BonusCartAdmin(admin.ModelAdmin):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ['id', 'user', 'get_product_names', 'get_quantity', 'total_amount', 'currency', 'status', 'print_position', 'personalization', 'created_at']
+    list_display = ['id', 'user', 'get_product_names', 'get_quantity', 'total_amount', 'currency', 'status', 'gender', 'size', 'personalization', 'created_at']
     list_filter = ['status', 'created_at', 'country']
     search_fields = ['user__username', 'user__email', 'first_name', 'last_name', 'email']
-    readonly_fields = ['id', 'created_at', 'updated_at', 'get_product_names', 'get_quantity', 'print_position', 'personalization']
+    readonly_fields = ['id', 'created_at', 'updated_at', 'get_product_names', 'get_quantity', 'gender', 'size', 'personalization']
 
     def get_product_names(self, obj):
         """Display product names from OrderItems"""
@@ -47,8 +47,10 @@ class OrderAdmin(admin.ModelAdmin):
         for item in obj.order_items.all():
             if item.single_product:
                 product_name = f"Main: {item.single_product.name} (x{item.quantity})"
-                if item.print_position:
-                    product_name += f" - {item.print_position}"
+                if item.gender:
+                    product_name += f" - {item.gender}"
+                if item.size:
+                    product_name += f" - {item.size}"
                 products.append(product_name)
             elif item.bonus_product:
                 products.append(f"Bonus: {item.bonus_product.name} (x{item.quantity})")
@@ -63,7 +65,7 @@ class OrderAdmin(admin.ModelAdmin):
 
     fieldsets = (
         ('Order Information', {
-            'fields': ('id', 'user', 'get_product_names', 'get_quantity', 'total_amount', 'currency', 'status', 'print_position', 'personalization', 'shirtigo_order_id')
+            'fields': ('id', 'user', 'get_product_names', 'get_quantity', 'total_amount', 'currency', 'status', 'gender', 'size', 'personalization', 'shirtigo_order_id')
         }),
         ('Customer Information', {
             'fields': ('email', 'first_name', 'last_name', 'phone')
@@ -80,7 +82,7 @@ class OrderAdmin(admin.ModelAdmin):
 
 @admin.register(OrderItem)
 class OrderItemAdmin(admin.ModelAdmin):
-    list_display = ['order', 'product_type', 'get_product_name', 'quantity', 'unit_price', 'total_price', 'print_position', 'personalization', 'created_at']
+    list_display = ['order', 'product_type', 'get_product_name', 'quantity', 'unit_price', 'total_price', 'gender', 'size', 'personalization', 'created_at']
     list_filter = ['product_type', 'created_at']
     search_fields = ['order__id', 'single_product__name', 'bonus_product__name']
     readonly_fields = ['created_at']

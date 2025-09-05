@@ -62,13 +62,21 @@ class CartManager {
         return null;
     }
 
-    async addToCart(quantity = 1, printPosition = '', personalization = '') {
+    async addToCart(quantity = 1, gender = '', size = '', personalization = '') {
         try {
-            // Get print position from form if not provided
-            if (!printPosition) {
-                const printPositionSelect = document.getElementById('variation-selector-0');
-                if (printPositionSelect && printPositionSelect.value) {
-                    printPosition = printPositionSelect.options[printPositionSelect.selectedIndex].text;
+            // Get gender from form if not provided
+            if (!gender) {
+                const genderSelect = document.getElementById('variation-selector-0');
+                if (genderSelect && genderSelect.value) {
+                    gender = genderSelect.options[genderSelect.selectedIndex].text;
+                }
+            }
+
+            // Get size from form if not provided
+            if (!size) {
+                const sizeSelect = document.getElementById('variation-selector-1');
+                if (sizeSelect && sizeSelect.value) {
+                    size = sizeSelect.options[sizeSelect.selectedIndex].text;
                 }
             }
 
@@ -89,7 +97,8 @@ class CartManager {
                 credentials: 'include',
                 body: JSON.stringify({
                     quantity: quantity,
-                    print_position: printPosition,
+                    gender: gender,
+                    size: size,
                     personalization: personalization
                 })
             });
@@ -425,7 +434,7 @@ class CartManager {
                     productName.textContent = item.product.name;
                 }
 
-                // Hiển thị print position và personalization nếu có (chỉ cho main products)
+                // Hiển thị gender, size và personalization nếu có (chỉ cho main products)
                 const existingAdditionalInfo = cartItem.querySelector('.cart__item__additional_info');
                 if (existingAdditionalInfo) {
                     existingAdditionalInfo.remove();
@@ -434,24 +443,44 @@ class CartManager {
                 // Create container for additional info
                 let additionalInfoContainer = null;
 
-                // Hiển thị print position nếu có (chỉ cho main products)
-                if (item.print_position) {
+                // Hiển thị gender nếu có (chỉ cho main products)
+                if (item.gender) {
                     if (!additionalInfoContainer) {
                         additionalInfoContainer = document.createElement('div');
                         additionalInfoContainer.className = 'cart__item__additional_info';
                         additionalInfoContainer.style.cssText = 'margin-top: 5px;';
                     }
 
-                    const printPositionElement = document.createElement('div');
-                    printPositionElement.className = 'cart__item__print_position';
-                    printPositionElement.textContent = `Print: ${item.print_position}`;
-                    printPositionElement.style.cssText = `
+                    const genderElement = document.createElement('div');
+                    genderElement.className = 'cart__item__gender';
+                    genderElement.textContent = `Gender: ${item.gender}`;
+                    genderElement.style.cssText = `
                         font-size: 12px;
                         color: #666;
                         font-style: italic;
                         margin-bottom: 2px;
                     `;
-                    additionalInfoContainer.appendChild(printPositionElement);
+                    additionalInfoContainer.appendChild(genderElement);
+                }
+
+                // Hiển thị size nếu có (chỉ cho main products)
+                if (item.size) {
+                    if (!additionalInfoContainer) {
+                        additionalInfoContainer = document.createElement('div');
+                        additionalInfoContainer.className = 'cart__item__additional_info';
+                        additionalInfoContainer.style.cssText = 'margin-top: 5px;';
+                    }
+
+                    const sizeElement = document.createElement('div');
+                    sizeElement.className = 'cart__item__size';
+                    sizeElement.textContent = `Size: ${item.size}`;
+                    sizeElement.style.cssText = `
+                        font-size: 12px;
+                        color: #666;
+                        font-style: italic;
+                        margin-bottom: 2px;
+                    `;
+                    additionalInfoContainer.appendChild(sizeElement);
                 }
 
                 // Hiển thị personalization nếu có
@@ -709,13 +738,13 @@ document.addEventListener('DOMContentLoaded', function() {
     const addToCartBtn = document.querySelector('.add-to-cart:not(#add-bonus-to-cart)');
     console.log('Found Add to Cart button:', addToCartBtn);
 
-    // Add listener to clear validation errors when print position changes
-    const printPositionSelect = document.getElementById('variation-selector-0');
-    if (printPositionSelect) {
-        printPositionSelect.addEventListener('change', function() {
+    // Add listener to clear validation errors when gender changes
+    const genderSelect = document.getElementById('variation-selector-0');
+    if (genderSelect) {
+        genderSelect.addEventListener('change', function() {
             const errorElement = document.getElementById('error-variation-selector-0');
-            // Valid print position values: Front Side (5645474909) or Back Side (5645474901)
-            const validPrintPositionValues = ['5645474909', '5645474901'];
+            // Valid gender values: MÄDCHEN (5645474909) or JUNGEN (5645474901)
+            const validGenderValues = ['5645474909', '5645474901'];
 
             if (errorElement) {
                 // Always hide error when user changes selection
@@ -723,9 +752,29 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             // Reset border color
-            printPositionSelect.style.borderColor = '';
+            genderSelect.style.borderColor = '';
 
-            console.log('Print position changed to:', printPositionSelect.value);
+            console.log('Gender changed to:', genderSelect.value);
+        });
+    }
+
+    // Add listener to clear validation errors when size changes
+    const sizeSelect = document.getElementById('variation-selector-1');
+    if (sizeSelect) {
+        sizeSelect.addEventListener('change', function() {
+            const errorElement = document.getElementById('error-variation-selector-1');
+            // Valid size values: S, M, L, XL
+            const validSizeValues = ['5645474913', '5645474919', '5645474914', '5645474915'];
+
+            if (errorElement) {
+                // Always hide error when user changes selection
+                errorElement.classList.add('wt-validation__message--is-hidden');
+            }
+
+            // Reset border color
+            sizeSelect.style.borderColor = '';
+
+            console.log('Size changed to:', sizeSelect.value);
         });
     }
     
@@ -742,13 +791,21 @@ document.addEventListener('DOMContentLoaded', function() {
                                 const quantityValue = selectedQuantity.value;
                                 console.log('Selected quantity value:', quantityValue, 'for', selectedQuantity.id);
 
-                                // Get print position
-                                let printPosition = '';
-                                const printPositionSelect = document.getElementById('variation-selector-0');
-                                if (printPositionSelect && printPositionSelect.value) {
-                                    printPosition = printPositionSelect.options[printPositionSelect.selectedIndex].text;
+                                // Get gender
+                                let gender = '';
+                                const genderSelect = document.getElementById('variation-selector-0');
+                                if (genderSelect && genderSelect.value) {
+                                    gender = genderSelect.options[genderSelect.selectedIndex].text;
                                 }
-                                console.log('Selected print position:', printPosition, '(value:', printPositionSelect.value + ')');
+                                console.log('Selected gender:', gender, '(value:', genderSelect.value + ')');
+
+                                // Get size
+                                let size = '';
+                                const sizeSelect = document.getElementById('variation-selector-1');
+                                if (sizeSelect && sizeSelect.value) {
+                                    size = sizeSelect.options[sizeSelect.selectedIndex].text;
+                                }
+                                console.log('Selected size:', size, '(value:', sizeSelect.value + ')');
 
                                 // Get personalization
                                 let personalization = '';
@@ -758,16 +815,14 @@ document.addEventListener('DOMContentLoaded', function() {
                                 }
                                 console.log('Selected personalization:', personalization);
 
-                                // VALIDATION: Check if print position is required
-                                // Only quantity1 and quantity2 require print position (main products)
-                                // quantity3 is for bonus digital product and doesn't require print position
-                                // This ensures customers select print position for physical products that need printing
-                                const requiresPrintPosition = selectedQuantity.id === 'quantity1' || selectedQuantity.id === 'quantity2';
-                                // Valid print position values: Front Side (5645474909) or Back Side (5645474901)
-                                const validPrintPositionValues = ['5645474909', '5645474901'];
-                                const hasValidPrintPosition = printPositionSelect && validPrintPositionValues.includes(printPositionSelect.value);
+                                // VALIDATION: Check if gender is required
+                                // Only quantity1 and quantity2 require gender (main products)
+                                const requiresGender = selectedQuantity.id === 'quantity1' || selectedQuantity.id === 'quantity2';
+                                // Valid gender values: MÄDCHEN (5645474909) or JUNGEN (5645474901)
+                                const validGenderValues = ['5645474909', '5645474901'];
+                                const hasValidGender = genderSelect && validGenderValues.includes(genderSelect.value);
 
-                                if (requiresPrintPosition && !hasValidPrintPosition) {
+                                if (requiresGender && !hasValidGender) {
                                     // Prevent form submission and show error
                                     e.preventDefault();
                                     e.stopPropagation();
@@ -779,26 +834,60 @@ document.addEventListener('DOMContentLoaded', function() {
                                     }
 
                                     // Highlight the select field
-                                    if (printPositionSelect) {
-                                        printPositionSelect.style.borderColor = '#dc3545';
-                                        printPositionSelect.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                                        printPositionSelect.focus();
+                                    if (genderSelect) {
+                                        genderSelect.style.borderColor = '#dc3545';
+                                        genderSelect.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                        genderSelect.focus();
                                     }
 
-                                    // Error message is already shown below the select field
-                                    // No alert needed - user can see the red error message and highlighted field
-
-                                    console.log('Print position validation failed - valid options are: 5645474909 (Front Side) or 5645474901 (Back Side)');
+                                    console.log('Gender validation failed - valid options are: 5645474909 (MÄDCHEN) or 5645474901 (JUNGEN)');
                                     return false;
                                 }
 
-                                // Clear any previous error if validation passes
-                                const errorElement = document.getElementById('error-variation-selector-0');
-                                if (errorElement) {
-                                    errorElement.classList.add('wt-validation__message--is-hidden');
+                                // VALIDATION: Check if size is required
+                                // Only quantity1 and quantity2 require size (main products)
+                                const requiresSize = selectedQuantity.id === 'quantity1' || selectedQuantity.id === 'quantity2';
+                                // Valid size values: S, M, L, XL
+                                const validSizeValues = ['5645474913', '5645474919', '5645474914', '5645474915'];
+                                const hasValidSize = sizeSelect && validSizeValues.includes(sizeSelect.value);
+
+                                if (requiresSize && !hasValidSize) {
+                                    // Prevent form submission and show error
+                                    e.preventDefault();
+                                    e.stopPropagation();
+
+                                    // Show error message
+                                    const errorElement = document.getElementById('error-variation-selector-1');
+                                    if (errorElement) {
+                                        errorElement.classList.remove('wt-validation__message--is-hidden');
+                                    }
+
+                                    // Highlight the select field
+                                    if (sizeSelect) {
+                                        sizeSelect.style.borderColor = '#dc3545';
+                                        sizeSelect.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                        sizeSelect.focus();
+                                    }
+
+                                    console.log('Size validation failed - valid options are: S, M, L, XL');
+                                    return false;
                                 }
-                                if (printPositionSelect) {
-                                    printPositionSelect.style.borderColor = '';
+
+                                // Clear any previous errors if validation passes
+                                const genderErrorElement = document.getElementById('error-variation-selector-0');
+                                if (genderErrorElement) {
+                                    genderErrorElement.classList.add('wt-validation__message--is-hidden');
+                                }
+                                if (genderSelect) {
+                                    genderSelect.style.borderColor = '';
+                                }
+
+                                const sizeErrorElement = document.getElementById('error-variation-selector-1');
+                                if (sizeErrorElement) {
+                                    sizeErrorElement.classList.add('wt-validation__message--is-hidden');
+                                }
+                                if (sizeSelect) {
+                                    sizeSelect.style.borderColor = '';
                                 }
 
                                 // Prevent default to handle the logic ourselves
@@ -807,12 +896,12 @@ document.addEventListener('DOMContentLoaded', function() {
                                 // Xác định hành động dựa trên quantity được chọn
                                 if (selectedQuantity.id === 'quantity1') {
                                     // Quantity 1: Thêm 1 single product
-                                    console.log('Adding 1 single product to cart with print position and personalization');
-                                    await window.cartManager.addToCart(1, printPosition, personalization);
+                                    console.log('Adding 1 single product to cart with gender, size and personalization');
+                                    await window.cartManager.addToCart(1, gender, size, personalization);
                                 } else if (selectedQuantity.id === 'quantity2') {
                                     // Quantity 2: Thêm 2 single products
-                                    console.log('Adding 2 single products to cart with print position and personalization');
-                                    await window.cartManager.addToCart(2, printPosition, personalization);
+                                    console.log('Adding 2 single products to cart with gender, size and personalization');
+                                    await window.cartManager.addToCart(2, gender, size, personalization);
                                 } else if (selectedQuantity.id === 'quantity3') {
                                     // Quantity 3: Thêm 1 digital product (bonus product)
                                     console.log('Adding 1 digital product to cart');
@@ -820,7 +909,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                 } else {
                                     // Fallback: thêm 1 single product
                                     console.log('Unknown quantity selection, adding 1 single product as fallback');
-                                    await window.cartManager.addToCart(1, printPosition, personalization);
+                                    await window.cartManager.addToCart(1, gender, size, personalization);
                                 }
                             } else {
                                 // Không có radio nào được chọn, fallback

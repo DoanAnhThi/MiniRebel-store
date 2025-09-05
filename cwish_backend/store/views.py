@@ -87,7 +87,8 @@ class UserCartViewSet(viewsets.ModelViewSet):
 
         if serializer.is_valid():
             quantity = serializer.validated_data['quantity']
-            print_position = serializer.validated_data.get('print_position', '')
+            gender = serializer.validated_data['gender']
+            size = serializer.validated_data['size']
             personalization = serializer.validated_data.get('personalization', '')
 
             # Lấy sản phẩm duy nhất
@@ -102,14 +103,14 @@ class UserCartViewSet(viewsets.ModelViewSet):
             cart_item, created = UserCart.objects.get_or_create(
                 user=request.user,
                 product=product,
-                defaults={'quantity': quantity, 'print_position': print_position, 'personalization': personalization}
+                defaults={'quantity': quantity, 'gender': gender, 'size': size, 'personalization': personalization}
             )
 
             if not created:
-                # Cập nhật số lượng, print position và personalization nếu đã tồn tại
+                # Cập nhật số lượng, gender, size và personalization nếu đã tồn tại
                 cart_item.quantity += quantity
-                if print_position:  # Chỉ cập nhật nếu có print position mới
-                    cart_item.print_position = print_position
+                cart_item.gender = gender
+                cart_item.size = size
                 if personalization:  # Chỉ cập nhật nếu có personalization mới
                     cart_item.personalization = personalization
                 cart_item.save()
@@ -425,10 +426,11 @@ class OrderViewSet(viewsets.ModelViewSet):
                 serialized_items = serializer.data
                 print(f"   Serialized items successfully: {len(serialized_items)} items")
 
-                # Debug: In ra thông tin print_position và personalization của từng item
+                # Debug: In ra thông tin gender, size và personalization của từng item
                 for i, item in enumerate(serialized_items):
                     print(f"   Item {i+1}: {item.get('product_name', 'N/A')} - Type: {item.get('product_type', 'N/A')}")
-                    print(f"     Print Position: {item.get('print_position', 'None')}")
+                    print(f"     Gender: {item.get('gender', 'None')}")
+                    print(f"     Size: {item.get('size', 'None')}")
                     print(f"     Personalization: {item.get('personalization', 'None')}")
                     print(f"     Raw item keys: {list(item.keys())}")
                     if 'single_product' in item and item['single_product']:
