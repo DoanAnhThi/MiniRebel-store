@@ -9,7 +9,7 @@ class SingleProduct(models.Model):
     name = models.CharField(max_length=200)
     description = models.TextField()
     price = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
-    currency = models.CharField(max_length=3, default='USD')
+    currency = models.CharField(max_length=3, default='EUR')
     image = models.ImageField(upload_to='product/', blank=True, null=True)
     is_active = models.BooleanField(default=True)
     gender = models.CharField(max_length=50, blank=True, null=True, help_text="Gender for the product (e.g., MÄDCHEN, JUNGEN)")
@@ -30,7 +30,7 @@ class DigitalBonusProduct(models.Model):
     name = models.CharField(max_length=200)
     description = models.TextField()
     price = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
-    currency = models.CharField(max_length=3, default='USD')
+    currency = models.CharField(max_length=3, default='EUR')
     image = models.ImageField(upload_to='product/', blank=True, null=True)
     is_active = models.BooleanField(default=True)
     is_digital = models.BooleanField(default=True)
@@ -179,7 +179,7 @@ class Order(models.Model):
 
     # Thông tin tổng quan đơn hàng
     total_amount = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
-    currency = models.CharField(max_length=3, default='USD')
+    currency = models.CharField(max_length=3, default='EUR')
 
     # Thông tin giao hàng
     email = models.EmailField()

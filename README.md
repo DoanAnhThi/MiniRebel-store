@@ -93,7 +93,7 @@ docker-compose exec backend python manage.py migrate
 docker-compose exec backend python manage.py createsuperuser
 
 # Tạo sản phẩm mẫu
-docker-compose exec backend python manage.py shell -c "from store.models import SingleProduct; SingleProduct.objects.create(name='Magic Hummingbird Food Formula', description='The Best Hummingbird Food On Earth', price=20.00, currency='USD', is_active=True)"
+docker-compose exec backend python manage.py shell -c "from store.models import SingleProduct; SingleProduct.objects.create(name='Magic Hummingbird Food Formula', description='The Best Hummingbird Food On Earth', price=20.00, currency='EUR', is_active=True)"
 ```
 
 ### 2. Truy cập hệ thống

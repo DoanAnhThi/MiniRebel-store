@@ -124,7 +124,7 @@
         </div>
         
         <div id="cart-summary" class="cart-summary" style="display: none;">
-            <div class="total">Total: $<span id="cart-total">0.00</span></div>
+            <div class="total">Total: €<span id="cart-total">0.00</span></div>
             <button class="checkout-btn" onclick="checkout()">Proceed to Checkout</button>
         </div>
         
@@ -166,7 +166,7 @@
                         <img src="${item.image}" alt="${item.name}">
                         <div class="item-details">
                             <div class="item-title">${item.name}</div>
-                            <div class="item-price">$${(item.price * item.quantity).toFixed(2)}</div>
+                            <div class="item-price">€${(item.price * item.quantity).toFixed(2)}</div>
                         </div>
                         <div class="quantity-controls">
                             <button class="quantity-btn" onclick="updateQuantity(${index}, -1)">-</button>

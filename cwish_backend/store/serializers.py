@@ -147,7 +147,7 @@ class OrderCreateSerializer(serializers.ModelSerializer):
             order = Order.objects.create(
                 user=user,
                 total_amount=quantity * main_product.price,
-                currency='USD',
+                currency='EUR',
                 **validated_data
             )
 
@@ -167,7 +167,7 @@ class OrderCreateSerializer(serializers.ModelSerializer):
         order = Order.objects.create(
             user=user,
             total_amount=0,  # Sẽ được cập nhật sau
-            currency='USD',
+            currency='EUR',
             **validated_data
         )
 

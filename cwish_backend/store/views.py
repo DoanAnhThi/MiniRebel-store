@@ -562,7 +562,7 @@ class OrderViewSet(viewsets.ModelViewSet):
             'phone': request.data.get('phone', ''),
             'quantity': request.data.get('quantity', 1),
             'unit_price': float(request.data.get('unit_price', 25.00)),
-            'currency': request.data.get('currency', 'USD'),
+            'currency': request.data.get('currency', 'EUR'),
             'user': test_user.id
         }
 
@@ -673,7 +673,7 @@ def simple_test_order(request):
             'quantity': 1,
             'unit_price': float(data.get('total', 25.00)),
             'total_amount': float(data.get('total', 25.00)),
-            'currency': 'USD',
+            'currency': 'EUR',
             'user': test_user.id
         }
 
